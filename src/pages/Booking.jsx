@@ -1,124 +1,163 @@
-import Navbar from "../components/Navbar";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import MobileLayout from "../components/MobileLayout";
+import PageTransition from "../components/PageTransition";
+import BookingStepper from "../components/BookingStepper";
+
+const JAM = ["09:00", "10:00", "11:00", "13:00"];
 
 export default function Booking() {
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    navigate("/success");
-  };
+  const [form, setForm] = useState({
+    nama: "",
+    nim: "",
+    fakultas: "",
+    jurusan: "",
+    angkatan: "",
+    jenisKtm: "",
+    noHp: "",
+    tanggal: "",
+    jam: "",
+  });
+
+  const valid =
+    form.nama &&
+    form.nim &&
+    form.fakultas &&
+    form.jurusan &&
+    form.angkatan &&
+    form.jenisKtm &&
+    form.noHp &&
+    form.tanggal &&
+    form.jam;
 
   return (
-    <>
-      <Navbar />
+    <MobileLayout>
+      <PageTransition>
+        <div className="p-5">
+          <BookingStepper step={1} />
 
-      <div className="min-h-screen bg-blue-100 px-3 py-6 flex justify-center">
-        <div className="w-full max-w-md bg-white rounded-xl shadow p-6 pb-8">
-          
-          {/* HEADER */}
-          <div className="flex flex-col items-center mb-6">
-            <h2 className="text-base font-semibold mb-4 text-gray-800">
-              Form Booking Pengambilan KTM
-            </h2>
+          <h1 className="text-[20px] font-semibold tracking-tight mb-4">
+            Booking Pengambilan KTM
+          </h1>
 
-            <img
-              src="/logo.png"
-              alt="BSI"
-              className="h-12 object-contain"
-            />
+          <div className="space-y-4">
+            <Input label="Nama Mahasiswa" name="nama" form={form} setForm={setForm} />
+            <Input label="NIM" name="nim" form={form} setForm={setForm} />
+            <Input label="Fakultas" name="fakultas" form={form} setForm={setForm} />
+            <Input label="Jurusan" name="jurusan" form={form} setForm={setForm} />
+            <Input label="Angkatan" name="angkatan" form={form} setForm={setForm} />
+            <Input label="No HP" name="noHp" type="tel" form={form} setForm={setForm} />
+
+            {/* Jenis KTM */}
+            <div>
+              <label className="text-[13px] font-medium text-gray-700">
+                Jenis KTM
+              </label>
+              <div className="mt-2 space-y-2">
+                <Radio
+                  label="KTM Baru (belum pernah diterima)"
+                  value="baru"
+                  checked={form.jenisKtm === "baru"}
+                  onChange={() =>
+                    setForm({ ...form, jenisKtm: "baru" })
+                  }
+                />
+                <Radio
+                  label="KTM Pengganti (rusak / hilang)"
+                  value="pengganti"
+                  checked={form.jenisKtm === "pengganti"}
+                  onChange={() =>
+                    setForm({ ...form, jenisKtm: "pengganti" })
+                  }
+                />
+              </div>
+            </div>
+
+            {/* Tanggal */}
+            <div>
+              <label className="text-[13px] font-medium text-gray-700">
+                Tanggal Pengambilan
+              </label>
+              <input
+                type="date"
+                className="input"
+                onChange={(e) =>
+                  setForm({ ...form, tanggal: e.target.value, jam: "" })
+                }
+              />
+            </div>
+
+            {/* Jam */}
+            {form.tanggal && (
+              <div>
+                <label className="text-[13px] font-medium text-gray-700">
+                  Pilih Jam
+                </label>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  {JAM.map((j) => (
+                    <button
+                      key={j}
+                      onClick={() => setForm({ ...form, jam: j })}
+                      className={`py-3 rounded-xl border transition
+                        ${
+                          form.jam === j
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white border-gray-300"
+                        }`}
+                    >
+                      {j}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit}>
-            
-            {/* DATA MAHASISWA */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-gray-700">
-                Data Mahasiswa
-              </h3>
-
-              <div>
-                <label className="block text-sm mb-1 text-gray-600">
-                  Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full border rounded-lg px-4 py-2
-                             focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm mb-1 text-gray-600">
-                  NIM
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full border rounded-lg px-4 py-2
-                             focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm mb-1 text-gray-600">
-                  Prodi
-                </label>
-                <input
-                  type="text"
-                  required
-                  className="w-full border rounded-lg px-4 py-2
-                             focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm mb-1 text-gray-600">
-                  Nomor WhatsApp
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="08xxxxxxxxxx"
-                  className="w-full border rounded-lg px-4 py-2
-                             focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm mb-1 text-gray-600">
-                  Tanggal Pengambilan
-                </label>
-                <input
-                  type="date"
-                  required
-                  className="w-full border rounded-lg px-4 py-2
-                             focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-            </div>
-
-            {/* DIVIDER */}
-            <div className="my-6 border-t"></div>
-
-            {/* ACTION */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                className="w-full bg-blue-600 text-white py-3 rounded-xl
-                           font-semibold text-sm
-                           hover:bg-blue-700 active:scale-[0.99]
-                           transition"
-              >
-                Lanjutkan
-              </button>
-            </div>
-
-          </form>
+          <button
+            disabled={!valid}
+            onClick={() => navigate("/confirm", { state: form })}
+            className="btn-primary mt-8 disabled:opacity-50"
+          >
+            Lanjut ke Konfirmasi
+          </button>
         </div>
-      </div>
-    </>
+      </PageTransition>
+    </MobileLayout>
+  );
+}
+
+/* ===== Helper Components ===== */
+
+function Input({ label, name, type = "text", form, setForm }) {
+  return (
+    <div>
+      <label className="text-[13px] font-medium text-gray-700">
+        {label} <span className="text-red-500">*</span>
+      </label>
+      <input
+        type={type}
+        className="input"
+        value={form[name]}
+        onChange={(e) =>
+          setForm({ ...form, [name]: e.target.value })
+        }
+      />
+    </div>
+  );
+}
+
+function Radio({ label, checked, onChange }) {
+  return (
+    <label className="flex items-center gap-3 cursor-pointer">
+      <input
+        type="radio"
+        checked={checked}
+        onChange={onChange}
+        className="w-4 h-4"
+      />
+      <span className="text-[13px] text-gray-700">{label}</span>
+    </label>
   );
 }

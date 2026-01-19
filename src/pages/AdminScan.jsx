@@ -1,73 +1,132 @@
-import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import MobileLayout from "../components/MobileLayout";
 
-export default function AdminScan() {
-  const [qrText, setQrText] = useState("");
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+export default function Success() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
 
-  const handleScan = () => {
-    try {
-      const data = JSON.parse(qrText);
+  // kalau user akses langsung
+  if (!state) {
+    navigate("/booking");
+    return null;
+  }
 
-      if (!data.bookingId || !data.expiredAt) {
-        setError("Format QR tidak valid");
-        setResult(null);
-        return;
-      }
+  // ===== SIMPAN KE ADMIN (WAJIB) =====
+  useEffect(() => {
+    const stored =
+      JSON.parse(localStorage.getItem("adminBookings")) || [];
 
-      if (Date.now() > data.expiredAt) {
-        setError("QR EXPIRED ❌");
-        setResult(null);
-        return;
-      }
+    // Cegah double insert (kalau refresh)
+    const exists = stored.some(
+      (item) =>
+        item.nim === state.nim &&
+        item.tanggal === state.tanggal &&
+        item.jam === state.jam
+    );
 
-      setResult(data);
-      setError("");
-    } catch {
-      setError("QR tidak bisa dibaca");
-      setResult(null);
+    if (!exists) {
+      stored.push({
+        ...state,
+        status: "pending",
+      });
+
+      localStorage.setItem(
+        "adminBookings",
+        JSON.stringify(stored)
+      );
     }
+  }, [state]);
+
+  // status default
+  const status = "pending";
+
+  const statusConfig = {
+    pending: {
+      label: "Menunggu Persetujuan",
+      color: "text-yellow-600",
+      bg: "bg-yellow-50 border-yellow-200",
+      icon: "⏳",
+    },
+    approved: {
+      label: "Disetujui",
+      color: "text-green-600",
+      bg: "bg-green-50 border-green-200",
+      icon: "✅",
+    },
+    rejected: {
+      label: "Ditolak",
+      color: "text-red-600",
+      bg: "bg-red-50 border-red-200",
+      icon: "❌",
+    },
   };
 
+  const current = statusConfig[status];
+
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
-      <div className="bg-white w-full max-w-sm rounded-2xl shadow p-5">
-
-        <h1 className="text-lg font-bold text-center mb-4">
-          Admin Scan QR
+    <MobileLayout>
+      <div className="p-4">
+        {/* HEADER */}
+        <h1 className="text-xl font-bold mb-1">
+          Booking Berhasil
         </h1>
+        <p className="text-sm text-gray-500 mb-6">
+          Simpan informasi booking berikut
+        </p>
 
-        <textarea
-          rows="6"
-          placeholder="Paste isi QR Code di sini"
-          className="w-full border rounded-lg p-2 text-sm mb-3"
-          value={qrText}
-          onChange={(e) => setQrText(e.target.value)}
-        />
-
-        <button
-          onClick={handleScan}
-          className="w-full bg-blue-600 text-white py-2 rounded-xl font-semibold"
+        {/* STATUS */}
+        <div
+          className={`border rounded-xl p-4 mb-6 ${current.bg}`}
         >
-          Scan QR
-        </button>
-
-        {error && (
-          <p className="text-red-600 text-sm mt-3 text-center">
-            {error}
-          </p>
-        )}
-
-        {result && (
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-xl p-3 text-sm">
-            <p className="font-bold text-green-700 mb-2">QR VALID ✅</p>
-            <p><b>ID:</b> {result.bookingId}</p>
-            <p><b>Layanan:</b> {result.layanan}</p>
-            <p><b>Lokasi:</b> {result.lokasi}</p>
-            <p><b>Jam:</b> {result.jam}</p>
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">{current.icon}</span>
+            <div>
+              <p className={`font-semibold ${current.color}`}>
+                {current.label}
+              </p>
+              <p className="text-xs text-gray-500">
+                Status akan diperbarui oleh admin
+              </p>
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* DETAIL */}
+        <div className="bg-white border rounded-xl p-4 space-y-3">
+          <Item label="Nama Lengkap" value={state.nama} />
+          <Item label="NIM" value={state.nim} />
+          <Item label="Fakultas" value={state.fakultas} />
+          <Item label="Tanggal" value={state.tanggal} />
+          <Item label="Jam" value={state.jam} />
+        </div>
+
+        {/* ACTION */}
+        <div className="mt-6 space-y-3">
+          <button
+            onClick={() => navigate("/admin")}
+            className="btn-primary"
+          >
+            Lihat Status (Admin)
+          </button>
+
+          <button
+            onClick={() => navigate("/booking")}
+            className="w-full border border-gray-300 py-3 rounded-xl font-medium"
+          >
+            Booking Baru
+          </button>
+        </div>
       </div>
+    </MobileLayout>
+  );
+}
+
+function Item({ label, value }) {
+  return (
+    <div className="flex justify-between text-sm">
+      <span className="text-gray-500">{label}</span>
+      <span className="font-medium text-right">{value}</span>
     </div>
   );
 }
